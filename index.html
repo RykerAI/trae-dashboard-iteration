@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity HR Analytics Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal login-modal">
+        <div class="modal-content login-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-shield-alt"></i> SecureHR Login</h2>
+            </div>
+            <div class="modal-body">
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="form-group remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <div class="login-error" id="loginError"></div>
+                    <button id="loginButton" class="btn-primary login-btn">Login</button>
+                </div>
+                <div class="login-footer">
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                    <p class="security-notice"><i class="fas fa-info-circle"></i> This system is for authorized personnel only</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard">
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>SecureHR</span>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active"><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#"><i class="fas fa-user-shield"></i> Employee Risk</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Alerts</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="main-content">
+            <header>
+                <div class="header-title">
+                    <h1>HR Security Dashboard</h1>
+                    <p>Cybersecurity Analysis of HR Data</p>
+                </div>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search employees..." id="searchInput">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="notifications-container">
+                        <div class="notification-icon" id="notificationIcon">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge">0</span>
+                        </div>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h3>Security Notifications</h3>
+                                <button id="markAllReadBtn">Mark all as read</button>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <!-- Notifications will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-profile">
+                        <span>Admin</span>
+                        <div class="avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Department:</label>
+                        <select id="departmentFilter">
+                            <option value="all">All Departments</option>
+                            <option value="IT">IT</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Sales">Sales</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Employment Status:</label>
+                        <select id="statusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="terminated">Terminated</option>
+                            <option value="leave">On Leave</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Termination Friction:</label>
+                        <select id="frictionFilter">
+                            <option value="all">All Levels</option>
+                            <option value="A">Level A (Lowest)</option>
+                            <option value="B">Level B</option>
+                            <option value="C">Level C</option>
+                            <option value="D">Level D</option>
+                            <option value="E">Level E (Highest)</option>
+                        </select>
+                    </div>
+                    <button id="applyFilters" class="btn-primary">Apply Filters</button>
+                    <div class="export-controls">
+                        <button id="exportCSV" class="btn-secondary"><i class="fas fa-file-csv"></i> Export CSV</button>
+                        <button id="exportPDF" class="btn-secondary"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                    </div>
+                </div>
+
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #3498db;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Employees</h3>
+                            <p class="stat-value">1,245</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #e74c3c;">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Recent Terminations</h3>
+                            <p class="stat-value">24</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #f39c12;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>High Friction Cases</h3>
+                            <p class="stat-value">8</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #2ecc71;">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Security Score</h3>
+                            <p class="stat-value">87%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Termination Friction Distribution</h3>
+                        <canvas id="frictionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Department Risk Assessment</h3>
+                        <canvas id="departmentRiskChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="employee-table-container">
+                    <h2>Employee Data</h2>
+                    <div class="table-actions">
+                        <button id="exportData" class="btn-secondary"><i class="fas fa-download"></i> Export Data</button>
+                        <div class="table-view-options">
+                            <button class="btn-icon active" id="tableView"><i class="fas fa-table"></i></button>
+                            <button class="btn-icon" id="cardView"><i class="fas fa-th-large"></i></button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="employeeTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Title</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>Termination Friction</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Table data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <button id="prevPage" disabled><i class="fas fa-chevron-left"></i></button>
+                        <span id="pageInfo">Page 1 of 1</span>
+                        <button id="nextPage"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Detail Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Employee Details</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="employee-profile">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-title">
+                            <h3 id="modalEmployeeName">John Doe</h3>
+                            <p id="modalEmployeeTitle">Senior Developer</p>
+                        </div>
+                        <div class="profile-status" id="modalEmployeeStatus">
+                            Active
+                        </div>
+                    </div>
+                    <div class="profile-details">
+                        <div class="detail-group">
+                            <h4>Personal Information</h4>
+                            <div class="detail-row">
+                                <span class="detail-label">Employee ID:</span>
+                                <span class="detail-value" id="modalEmployeeId">12345</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Full Name:</span>
+                                <span class="detail-value" id="modalEmployeeFullName">John Michael Doe</span>
+                            </div>
+                        </div>
+                        <div class="detail-group">
+                            <h4>Employment Details</h4>
+                            <div class="detail-row">
+                                <span class="detail-label">Department:</span>
+                                <span class="detail-value" id="modalEmployeeDepartment">IT</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Employment Type:</span>
+                                <span class="detail-value" id="modalEmploymentType">Full-time</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Employment Subtype:</span>
+                                <span class="detail-value" id="modalEmploymentSubtype">Regular</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Start Date:</span>
+                                <span class="detail-value" id="modalStartDate">01/15/2020</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Manager:</span>
+                                <span class="detail-value" id="modalManager">Jane Smith (ID: 10023)</span>
+                            </div>
+                        </div>
+                        <div class="detail-group" id="terminationDetails">
+                            <h4>Termination Details</h4>
+                            <div class="detail-row">
+                                <span class="detail-label">Termination Date:</span>
+                                <span class="detail-value" id="modalTerminationDate">05/22/2023</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Friction Level:</span>
+                                <span class="detail-value friction-level" id="modalFrictionLevel">C</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="security-assessment">
+                        <h4>Security Assessment</h4>
+                        <div class="risk-indicators">
+                            <div class="risk-indicator">
+                                <span class="indicator-label">Access Risk:</span>
+                                <div class="risk-meter">
+                                    <div class="risk-level" style="width: 35%;"></div>
+                                </div>
+                                <span class="risk-value">Low</span>
+                            </div>
+                            <div class="risk-indicator">
+                                <span class="indicator-label">Data Handling:</span>
+                                <div class="risk-meter">
+                                    <div class="risk-level" style="width: 65%;"></div>
+                                </div>
+                                <span class="risk-value">Medium</span>
+                            </div>
+                            <div class="risk-indicator">
+                                <span class="indicator-label">Overall Risk:</span>
+                                <div class="risk-meter">
+                                    <div class="risk-level" style="width: 45%;"></div>
+                                </div>
+                                <span class="risk-value">Medium-Low</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeModal">Close</button>
+                <button class="btn-primary" id="generateReport">Generate Security Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content report-modal">
+            <div class="modal-header">
+                <h2 id="reportTitle">Security Report</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="reportContent" class="report-content">
+                    <!-- Report content will be dynamically generated -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeReportModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
